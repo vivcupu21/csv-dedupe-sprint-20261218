@@ -1,0 +1,18 @@
+// main.mjs — fastest CSV dedupe: header once, exact duplicate data
+// rows dropped, first occurrence kept in original order.
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+
+for (const name of readdirSync('/input')) {
+  if (!name.endsWith('.in')) continue;
+  const lines = readFileSync('/input/' + name, 'utf8').split('\n');
+  if (lines.at(-1) === '') lines.pop(); // ignore one trailing empty line
+
+  const seen = new Set();       // whole-line keys, O(1) lookup per row
+  const out = [lines[0]];       // header: printed once, unchanged
+  for (let i = 1; i < lines.length; i++) {
+    const row = lines[i];
+    if (!seen.has(row)) { seen.add(row); out.push(row); }
+  }
+  // One pass, one join: every output line ends in a newline.
+  writeFileSync('/output/' + name.slice(0, -3) + '.out', out.join('\n') + '\n');
+}
